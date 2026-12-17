@@ -33,7 +33,7 @@ Privacidade (importante)
 - Cada aparelho tem os seus próprios dados (não há sincronização).
 
 Preenchimento automático
-Termo de consentimento, contrato, encaminhamento completo e orientações pós-operatórias saem do PDF
+Termo de consentimento, contrato, encaminhamento completo e orientações ao paciente saem do PDF
 de docs/ já com os dados do paciente. Assinaturas, rubricas e o CPF da dentista ficam em branco.
 O prontuário é preenchido à mão (de propósito, não é automático).
 O folder de clareamento não tem preço fixo: o valor vem da Tabela de preços (ou dos campos da tela)
@@ -43,6 +43,15 @@ Protocolos e medicação
 Os textos não trazem protocolo clínico nem doses: a Dra. usa o protocolo dela e escreve a
 medicação na prescrição. No termo de clareamento, o item 1 tem linhas para produto, concentração,
 número de sessões e intervalo. Não há termo de implante.
+Nas orientações de aparelho removível e de clareamento caseiro, o tempo de uso e o gel ficam em
+linhas para a Dra. escrever.
+
+Orientações ao paciente (docs/)
+  Ortodontia       aparelho ortodôntico fixo; aparelho ortopédico ou removível (vale para a contenção)
+  Clareamento      clareamento caseiro supervisionado; pós-clareamento de consultório
+  Pós-operatório   exodontia, cirurgia oral, restaurações (com e sem anestesia)
+As de ortodontia e a do clareamento caseiro são geradas por fonte/gerar_orientacoes.py, no mesmo
+visual das outras; os textos ficam no próprio script.
 
 Papéis dos documentos emitidos (escolha na tela de cada documento)
   Padrão          fundo branco com o monograma "AC" bem claro (vem marcado de início)
@@ -59,6 +68,7 @@ cai por cima dele. Os arquivos não ficam no repositório.
 Para refazer a identidade ou os PDFs de docs/
   python3 fonte/gerar_identidade.py --foto FOTO.jpg   # logo, papéis, marca d'água, monograma e foto
   python3 fonte/refazer_docs.py PASTA_DOS_ORIGINAIS    # aplica a identidade nos PDFs-modelo
+  python3 fonte/gerar_orientacoes.py                   # orientações de ortodontia e clareamento caseiro
 A logo vem da logo original da Dra., vetorizada (fonte/logo-vetor.svg e fonte/logo-mascara.png).
 Os PDFs-modelo originais são os da pasta docs/ do sistema do Dr. Genézio (mesmo layout).
 Os PDFs de docs/ mantêm o mesmo layout dos originais, então os mapas de coordenadas do index.html
