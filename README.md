@@ -46,6 +46,11 @@ número de sessões e intervalo. Não há termo de implante.
 Nas orientações de aparelho removível e de clareamento caseiro, o tempo de uso e o gel ficam em
 linhas para a Dra. escrever.
 
+Termos emitidos (grupo TERMOS do menu lateral)
+  Consentimento geral, tratamento ortodôntico, clareamento dental, exodontia de siso, prótese dentária,
+  recusa de tratamento e autorização de uso de imagem. No termo ortodôntico, o aparelho indicado e o
+  tempo estimado são opcionais: em branco, saem linhas para preencher à mão.
+
 Orientações ao paciente (docs/)
   Ortodontia       aparelho ortodôntico fixo; aparelho ortopédico ou removível (vale para a contenção)
   Clareamento      clareamento caseiro supervisionado; pós-clareamento de consultório
