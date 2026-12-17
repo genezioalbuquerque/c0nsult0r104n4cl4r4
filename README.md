@@ -42,7 +42,10 @@ e é escrito no PDF na hora de gerar. Em branco, saem linhas para preencher à m
 Protocolos e medicação
 Os textos não trazem protocolo clínico nem doses: a Dra. usa o protocolo dela e escreve a
 medicação na prescrição. No termo de clareamento, o item 1 tem linhas para produto, concentração,
-número de sessões e intervalo. Não há termo de implante.
+número de sessões e intervalo.
+A Dra. não faz implante: não há termo de implante; nos exames de imagem, a finalidade "Implantes"
+virou "Ortodontia"; nos exames de sangue e no registro cirúrgico do prontuário, a opção de implante saiu.
+O encaminhamento mantém "Implantodontia", e o odontograma, a sigla "Imp" (implante já existente).
 Nas orientações de aparelho removível e de clareamento caseiro, o tempo de uso e o gel ficam em
 linhas para a Dra. escrever.
 

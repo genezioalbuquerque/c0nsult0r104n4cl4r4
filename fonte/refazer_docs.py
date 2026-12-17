@@ -6,7 +6,8 @@ Parte dos PDFs-modelo do sistema do Dr. Genézio (mesmo layout) e troca:
   - nome, CRO, telefone, e o gênero ("o cirurgião-dentista" -> "a cirurgiã-dentista",
     "o CONTRATADO" -> "a CONTRATADA").
 Também tira o que é protocolo do Dr. Genézio (a Dra. Ana Clara usa o dela e escreve a medicação
-na prescrição), tira o termo de implante e põe o símbolo da logo como marca d'água.
+na prescrição), tira o termo de implante e as opções de implante dos exames e do prontuário
+(a Dra. não faz implante) e põe o símbolo da logo como marca d'água.
 As coordenadas dos campos não mudam (no termo, as páginas depois do implante sobem uma posição);
 ainda assim, confira os PDFs gerados.
 
@@ -191,6 +192,52 @@ def destaques(cont):
     return cont
 
 
+# a Dra. Ana Clara não faz implante: as opções de implante saem dos exames e do prontuário
+# (arquivo, página) -> [(x da caixa, y da caixa, x do texto, y do texto, rótulo)] das opções que saem;
+# as opções seguintes da mesma linha andam para a esquerda e ocupam o lugar
+SEM_OPCAO = {
+    ('solicitacao_exames_sangue.pdf', 0): [(262.7585, 613.4173, 275.7979, 615.1181, 'Implantes')],
+    ('prontuario_clinico_odontologico.pdf', 6): [(158.9823, 655.6535, 173.7224, 658.2047, 'Implante')],
+}
+# trocas exatas no conteúdo original (antes das cores e dos textos); cada uma casa uma vez só
+TROCA_ORIG = {
+    'solicitacao_exames_imagem.pdf': [
+        ('1 0 0 1 319.1811 436.5354 Tm (Implantes)', '1 0 0 1 319.1811 436.5354 Tm (Ortodontia)'),
+        ('1 0 0 1 319.1811 269.2913 Tm (Implantes)', '1 0 0 1 319.1811 269.2913 Tm (Ortodontia)'),
+    ],
+    'solicitacao_exames_sangue.pdf': [
+        ('(METABOLISMO \\323SSEO  \\(IMPLANTES / ENXERTOS\\))', '(METABOLISMO \\323SSEO)'),
+    ],
+    'prontuario_clinico_odontologico.pdf': [
+        ('(Biomaterial / implante \\(marca, medida, lote\\):) Tj T* ET\n.541176 .576471 .607843 RG\n.55 w\nn 219.8205 377.0079 m',
+         '(Biomaterial \\(marca, medida, lote\\):) Tj T* ET\n.541176 .576471 .607843 RG\n.55 w\nn %.4f 377.0079 m'
+         % (219.8205 - stringWidth('Biomaterial / implante (marca, medida, lote):', 'Helvetica-Bold', 8.4)
+            + stringWidth('Biomaterial (marca, medida, lote):', 'Helvetica-Bold', 8.4))),
+    ],
+}
+
+
+def tira_opcao(cont, bx, by, tx, ty, rot):
+    """Tira a caixa e o rótulo de uma opção e puxa para a esquerda as opções seguintes da mesma linha."""
+    f = lambda v: re.escape(('%.4f' % v).rstrip('0').rstrip('.'))
+    caixa = re.compile(r'n %s %s ([\d.]+) ([\d.]+) re S\n' % (f(bx), f(by)))
+    m = caixa.search(cont)
+    assert m and len(caixa.findall(cont)) == 1, ('caixa', rot)
+    rotulo = re.compile(r'[^\n]*\nBT /F\d [\d.]+ Tf [\d.]+ TL ET\nBT 1 0 0 1 %s %s Tm \(%s\) Tj T\* ET\n' % (f(tx), f(ty), re.escape(rot)))
+    r = rotulo.search(cont, m.end())
+    assert r and r.start() == m.end(), ('rótulo', rot)
+    cont = cont[:m.start()] + cont[r.end():]
+    # distância até a opção seguinte da linha
+    prox = sorted(float(x) for x in re.findall(r'n ([\d.]+) %s [\d.]+ [\d.]+ re S' % f(by), cont) if float(x) > bx)
+    assert prox, ('sem opção seguinte', rot)
+    dx = prox[0] - bx
+    cont = re.sub(r'n ([\d.]+) (%s [\d.]+ [\d.]+ re S)' % f(by),
+                  lambda k: 'n %.4f %s' % (float(k.group(1)) - (dx if float(k.group(1)) > bx else 0), k.group(2)), cont)
+    cont = re.sub(r'1 0 0 1 ([\d.]+) (%s Tm)' % f(ty),
+                  lambda k: '1 0 0 1 %.4f %s' % (float(k.group(1)) - (dx if float(k.group(1)) > tx else 0), k.group(2)), cont)
+    return cont
+
+
 # símbolo da logo como marca d'água (atrás do conteúdo); folhas com muitas caixas ficam sem
 COM_MARCA = {'termos_consentimento_por_procedimento.pdf', 'contrato_prestacao_servicos_odontologicos.pdf'}  # só nas folhas de texto corrido
 SEM_IMPLANTE = {'termos_consentimento_por_procedimento.pdf': 2}  # índice da página do termo de implante
@@ -346,8 +393,15 @@ def refaz(orig, dest):
     eds = EDICOES.get(arq, [])
     usados = [0] * len(eds)
     marca = marca_obj(w) if arq in COM_MARCA else None
+    orig = TROCA_ORIG.get(arq, [])
+    usados_o = [0] * len(orig)
     for ip, page in enumerate(w.pages):
         cont = page.get_contents().get_data().decode('latin1')
+        for i, (a, b) in enumerate(orig):
+            usados_o[i] += cont.count(a)
+            cont = cont.replace(a, b)
+        for op in SEM_OPCAO.get((arq, ip), []):
+            cont = tira_opcao(cont, *op)
         cont = troca_cores(cont)
         cont = preco_grande(cont)
         cont = troca_textos(cont, fontes_da_pagina(page))
@@ -377,7 +431,7 @@ def refaz(orig, dest):
                 feitos[chave] = imagem_stream(tam[0], tam[1], IMAGENS[tam], w)
             xo[NameObject(nome)] = feitos[chave]
         page.compress_content_streams()
-    falhou = [eds[i][0][:60] for i, u in enumerate(usados) if u != 1]
+    falhou = [eds[i][0][:60] for i, u in enumerate(usados) if u != 1] + [orig[i][0][:60] for i, u in enumerate(usados_o) if u != 1]
     if falhou:
         sys.exit('%s: trecho não encontrado (ou repetido): %s' % (arq, falhou))
     if arq in SEM_IMPLANTE:
