@@ -62,6 +62,8 @@ Para refazer a identidade ou os PDFs de docs/
 A logo vem da logo original da Dra., vetorizada (fonte/logo-vetor.svg e fonte/logo-mascara.png).
 Os PDFs-modelo originais são os da pasta docs/ do sistema do Dr. Genézio (mesmo layout).
 Os PDFs de docs/ mantêm o mesmo layout dos originais, então os mapas de coordenadas do index.html
-continuam valendo (no termo de consentimento, a página de implante sai e as seguintes sobem uma posição).
+continuam valendo, com duas exceções: no termo de consentimento, a página de implante sai e as
+seguintes sobem uma posição; e a data dos termos, do contrato e do encaminhamento foi deslocada
+para a direita, porque "Lagoa d'Anta - RN" é mais comprido que o nome da cidade dos originais.
 Se algum PDF mudar de layout, recalcule o mapa e confira visualmente.
 O ditado por voz funciona no Chrome e no Edge. Teste cada documento antes de usar com pacientes.
